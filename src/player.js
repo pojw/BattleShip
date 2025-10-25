@@ -17,6 +17,15 @@ export class Player {
     this.currentShip = "";
     this.placeShips = [];
   }
+  newShips() {
+    this.ships = [
+      new ship("Carrier", 5, "hori"),
+      new ship("Battleship", 4, "hori"),
+      new ship("Cruiser", 3, "hori"),
+      new ship("Submarine", 3, "hori"),
+      new ship("Destroyer", 2, "hori"),
+    ];
+  }
 }
 
 //next feature is the players and havng the proper identificaiotn towards them,

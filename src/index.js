@@ -34,6 +34,15 @@ class controller {
 
           div.classList.add("miss");
         }
+        let location = `${i + j + otherplayer}`;
+
+        div.id = location;
+        div.addEventListener("mouseover", () => {
+          this.highlight(location);
+        });
+        div.addEventListener("mouseout", () => {
+          this.removeHighlight(location);
+        });
         div.addEventListener("click", () => {
           if (info == "blank" || info == "ship") {
             if (this[currentPlayer].turn) {
@@ -44,7 +53,9 @@ class controller {
                 this.switchTurns(currentPlayer);
               }
               if (this[otherplayer].gameboard.sunkAllCheck() == "All Sunked") {
-                alert("all sunked");
+                this[currentPlayer].wins += 1;
+                alert(currentPlayer + "WOONNN");
+                this.reset();
               }
             }
           }
@@ -78,19 +89,35 @@ class controller {
       }
     }
   }
+  placingShips() {
+    this.newBoard("player1");
+    this.hiddenBoard("player2");
+  }
   startGame() {
-    this.content = document.getElementById("content");
     this.player1 = new Player("Player 1");
     this.player2 = new Player("Player 2");
     this.player1.turn = true;
     this.shipLocation("player1");
-    this.shipLocation("player2");
-    this.newBoard("player1");
+    this.placingShips();
     // this.placeShipsRandomly();
 
     // this.GameBoard("player1");
 
     this.settings();
+  }
+  hiddenBoard(player) {
+    let gameboard = document.getElementById(player);
+    gameboard.textContent = "";
+    for (let i in this[player].gameboard.board) {
+      for (let j in this[player].gameboard.board[i]) {
+        let info = this[player].gameboard.board[i][j];
+
+        let div = document.createElement("Button");
+
+        div.classList.add("cell");
+        gameboard.appendChild(div);
+      }
+    }
   }
   showItems(player) {
     let items = document.getElementById(player + "ShipsShowing");
@@ -114,8 +141,23 @@ class controller {
         rotate.textContent = `Rotation: ${this[player].currentShip.orintation}`;
       });
     }
+    let done = document.createElement("button");
+    done.textContent = "Done";
+    done.addEventListener("click", () => {
+      if (player == "player2") {
+        alert("Both ready");
+      }
+      if (this[player].placeShips.length == 5) {
+        this.hiddenBoard("player1");
 
+        this.newBoard("player2");
+        this.shipLocation("player2");
+      } else {
+        alert("Place all ships first");
+      }
+    });
     rotate.id = "rotate";
+    area.appendChild(done);
 
     area.appendChild(rotate);
     let ships = document.createElement("div");
@@ -133,6 +175,14 @@ class controller {
       area.appendChild(ships);
     }
   }
+  checkStart() {
+    if (
+      this.player1.placeShips.length == 5 &&
+      this.player2.placeShips.length == 5
+    ) {
+      this.GameBoard("player1");
+    }
+  }
   settings() {
     let area = document.getElementById("settings");
     area.textContent = `${this.player1.player} Wins: ${this.player1.wins}
@@ -144,6 +194,13 @@ class controller {
     });
     button.textContent = "Restart";
     area.appendChild(button);
+
+    let start = document.createElement("button");
+    start.textContent = "Start";
+    start.addEventListener("click", () => {
+      this.checkStart();
+    });
+    area.appendChild(start);
   }
   switchTurns(currentPlayer) {
     this[currentPlayer].turn = false;
@@ -234,15 +291,18 @@ class controller {
     }
   }
   reset() {
-    this.content = document.getElementById("content");
+    this.player1.placeShips = [];
+    this.player2.placeShips = [];
     this.player1.gameboard.createBoard();
     this.player2.gameboard.createBoard();
+    this.player1.gameboard.cantPlace = new Set();
+    this.player2.gameboard.cantPlace = new Set();
 
-    this.player2.turn = true;
-    this.GameBoard("player1");
-    this.placeShipsRandomly();
+    this.player1.newShips();
+    this.player2.newShips();
+
     this.shipLocation("player1");
-    this.shipLocation("player2");
+    this.placingShips();
     this.settings();
   }
 }

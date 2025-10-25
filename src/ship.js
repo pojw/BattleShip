@@ -19,6 +19,7 @@ export class ship {
   }
   space(point) {
     this.noZone.add(JSON.stringify(point));
+    console.log(point);
   }
 
   gotHit(point) {

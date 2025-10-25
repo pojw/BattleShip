@@ -50,6 +50,7 @@ export class GameBoard {
       }
       this.ships.push(name);
       this.addNozone(name.noZone);
+      console.log(name);
       console.log(this.cantPlace);
       console.log(name.noZone);
 
