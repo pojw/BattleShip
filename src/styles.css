@@ -1,10 +1,9 @@
 /* styles.css */
 body {
-  background-color: rgb(68, 14, 122);
+  background-color: rgb(146, 169, 218);
   display: grid;
   grid-template-columns: 35vw 10vw 35vw;
   grid-template-rows: 100vh;
-  border: 3px red solid;
   color: white;
   justify-content: center;
   align-items: center;
@@ -15,63 +14,68 @@ body {
   display: grid;
   grid-template-columns: repeat(10, 10%);
   grid-template-rows: repeat(10, 10%);
-  border: 3px rgb(0, 255, 136) solid;
   aspect-ratio: 1 / 1;
 }
 .cell {
-  background-color: red;
+  background-color: rgb(6, 87, 238);
   width: 1fr;
   height: 1fr;
   align-content: center;
   text-align: center;
-  border: 1px rgb(93, 102, 98) solid;
+  border: 2px rgb(197, 207, 184) solid;
   aspect-ratio: 1 / 1;
 }
-
+.ship {
+  background-color: grey;
+  border: none;
+}
 .hitShip {
-  background-color: black;
+  background-color: red;
+}
+#instructions {
+  text-align: center;
+  font-size: 30px;
 }
 .miss {
-  background-color: yellow;
+  background-color: rgb(250, 250, 250);
 }
 .highlight {
-  background-color: yellow;
+  background-color: rgb(11, 190, 131);
 }
 #player1Ships,
 #player2Ships {
-  border: 2px black solid;
+  background-color: rgb(187, 198, 221);
   height: 10vh;
-  grid-template-rows: 50% 50%;
+  padding: 10px;
+  grid-template-rows: 25% 50% 25%;
 }
-#rotate {
+#rotate,
+.done {
   display: flex;
   justify-self: flex-end;
+  border-radius: 10px;
+  border: rgb(151, 141, 141) 2px solid;
+  height: 25px;
+  text-align: center;
 }
-.hidden {
-  display: none;
-  position: absolute;
-  background-color: #f1f1f1;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-  z-index: 1;
+.shipContainer {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
 }
-.show {
-  display: block;
-}
-.text {
-  color: red;
+.clicked {
+  background-color: green;
 }
 .buttonShips {
-  width: 40px;
-  border: red 2px solid;
-  height: 40px;
+  border: rgb(151, 141, 141) 2px solid;
+  height: 25px;
+  border-radius: 10px;
 }
 #player1Side,
 #player2Side {
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  border: 2px rgb(175, 243, 17) solid;
   height: 100%;
 }
 #settings {

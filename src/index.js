@@ -9,12 +9,16 @@ class controller {
   }
 
   GameBoard(currentPlayer) {
+    let insructions = document.getElementById("instructions");
+    insructions.textContent = this.currentStep();
+
     let otherplayer = "";
     if (currentPlayer == "player1") {
       otherplayer = "player2";
     } else {
       otherplayer = "player1";
     }
+
     let gameboard = document.getElementById(otherplayer);
     gameboard.textContent = "";
 
@@ -23,43 +27,42 @@ class controller {
         let info = this[otherplayer].gameboard.board[i][j];
 
         let div = document.createElement("Button");
-
+        div.classList.add("cell");
+        gameboard.appendChild(div);
         if (info == "hit") {
-          div.textContent = info;
-
           div.classList.add("hitShip");
-        }
-        if (info == "miss") {
-          div.textContent = info;
-
+        } else if (info == "miss") {
           div.classList.add("miss");
-        }
-        let location = `${i + j + otherplayer}`;
+        } else {
+          let location = `${i + j + otherplayer}`;
 
-        div.id = location;
-        div.addEventListener("mouseover", () => {
-          this.highlight(location);
-        });
-        div.addEventListener("mouseout", () => {
-          this.removeHighlight(location);
-        });
-        div.addEventListener("click", () => {
-          if (info == "blank" || info == "ship") {
-            if (this[currentPlayer].turn) {
-              let status = this[otherplayer].gameboard.reivceAttack([j, i]);
-              this.GameBoard(currentPlayer);
-              if (status == "Hit" || status == "Sunked") {
-              } else {
-                this.switchTurns(currentPlayer);
-              }
-              if (this[otherplayer].gameboard.sunkAllCheck() == "All Sunked") {
-                this[currentPlayer].wins += 1;
-                alert(currentPlayer + "WOONNN");
-                this.reset();
+          div.id = location;
+          div.addEventListener("mouseover", () => {
+            this.highlight(location);
+          });
+          div.addEventListener("mouseout", () => {
+            this.removeHighlight(location);
+          });
+          div.addEventListener("click", () => {
+            if (info == "blank" || info == "ship") {
+              if (this[currentPlayer].turn) {
+                let status = this[otherplayer].gameboard.reivceAttack([j, i]);
+                this.GameBoard(currentPlayer);
+                if (status == "Hit" || status == "Sunked") {
+                } else {
+                  this.switchTurns(currentPlayer);
+                }
+                if (
+                  this[otherplayer].gameboard.sunkAllCheck() == "All Sunked"
+                ) {
+                  this[currentPlayer].wins += 1;
+                  alert(currentPlayer + "WOONNN");
+                  this.reset();
+                }
               }
             }
-          }
-        });
+          });
+        }
 
         div.classList.add("cell");
         gameboard.appendChild(div);
@@ -75,15 +78,13 @@ class controller {
         div.classList.add("cell");
         let info = this[currentPlayer].gameboard.board[i][j];
         if (info == "ship") {
-          div.textContent = info;
+          div.classList.add("ship");
         }
         if (info == "hit") {
           div.classList.add("hitShip");
-          div.textContent = info;
         }
         if (info == "miss") {
           div.classList.add("miss");
-          div.textContent = info;
         }
         gameboard2.appendChild(div);
       }
@@ -97,13 +98,11 @@ class controller {
     this.player1 = new Player("Player 1");
     this.player2 = new Player("Player 2");
     this.player1.turn = true;
+    this.settings();
+
     this.shipLocation("player1");
     this.placingShips();
     // this.placeShipsRandomly();
-
-    // this.GameBoard("player1");
-
-    this.settings();
   }
   hiddenBoard(player) {
     let gameboard = document.getElementById(player);
@@ -127,7 +126,9 @@ class controller {
     let items = document.getElementById(player + "ShipsShowing");
     items.classList.remove("show");
   }
-  shipLocation(player) {
+  shipLocation(player, ship = "") {
+    let info = document.getElementById("instructions");
+    info.textContent = this.currentStep();
     let area = document.getElementById(player + "Ships");
     area.textContent = "";
 
@@ -143,10 +144,12 @@ class controller {
     }
     let done = document.createElement("button");
     done.textContent = "Done";
+    done.classList.add("done");
     done.addEventListener("click", () => {
       if (player == "player2") {
         alert("Both ready");
       }
+
       if (this[player].placeShips.length == 5) {
         this.hiddenBoard("player1");
 
@@ -161,18 +164,24 @@ class controller {
 
     area.appendChild(rotate);
     let ships = document.createElement("div");
+    ships.classList.add("shipContainer");
     for (let i of this[player].ships) {
       if (!this[player].placeShips.includes(i)) {
         let element = document.createElement("button");
         element.textContent = i.id;
-        element.classList.add("text");
+        if (ship == i) {
+          element.classList.add("clicked");
+        }
+
+        element.classList.add("buttonShips");
         element.addEventListener("click", () => {
           this[player].currentShip = i;
-          this.shipLocation(player);
+          this.shipLocation(player, i);
         });
         ships.appendChild(element);
       }
       area.appendChild(ships);
+      area.appendChild(done);
     }
   }
   checkStart() {
@@ -183,11 +192,34 @@ class controller {
       this.GameBoard("player1");
     }
   }
+  currentStep() {
+    if (this.player1.placeShips.length < 5) {
+      return "Current Step\nPlayer 1 Place Ships \n";
+    } else if (this.player2.placeShips.length == 0) {
+      return "Press Done";
+    } else if (this.player2.placeShips.length < 5) {
+      return "Current Step\nPlayer 2 Place Ships \n";
+    } else if (this.player1.turn) {
+      return "Current Step\nPlayer 1 turn \n";
+    } else if (this.player2.turn) {
+      return "Current Step\nPlayer 2 turn \n";
+    } else {
+      return "";
+    }
+  }
   settings() {
     let area = document.getElementById("settings");
-    area.textContent = `${this.player1.player} Wins: ${this.player1.wins}
+    area.textContent = "";
+    let insructions = document.createElement("div");
+    insructions.textContent = this.currentStep();
+    insructions.id = "instructions";
+    area.appendChild(insructions);
+    let stats = document.createElement("div");
+    stats.textContent = `${this.player1.player} Wins: ${this.player1.wins}
    \n${this.player2.player} Wins: ${this.player2.wins}
    \n `;
+    area.appendChild(stats);
+
     let button = document.createElement("button");
     button.addEventListener("click", () => {
       this.reset();
@@ -244,6 +276,10 @@ class controller {
   newBoard(player) {
     let gameboard = document.getElementById(player);
     gameboard.textContent = "";
+    if (this.player2.placeShips.length == 4) {
+      let instructions = (document.getElementById("instructions").textContent =
+        "Press Done");
+    }
     for (let i in this[player].gameboard.board) {
       for (let j in this[player].gameboard.board[i]) {
         let div = document.createElement("Button");
@@ -251,7 +287,7 @@ class controller {
         let info = this[player].gameboard.board[i][j];
 
         if (info == "ship") {
-          div.textContent = info;
+          div.classList.add("ship");
           gameboard.appendChild(div);
         } else {
           let location = `${i + j + player}`;
@@ -308,4 +344,14 @@ class controller {
 }
 let game = new controller();
 
-//add a rotaiton , if roraiotn pressed roated it
+//change backgroung to match blue vibes
+//the ship class, change the oclor to match grey ihs, add some border maybe not
+//improve layout of ship selction
+//  have roatiion be right top and done be bottom right, ,
+//add insructionss
+//  first have Player 1 place ships
+//then seonc
+//then press start
+//then player turn
+//change layout of the buttons , so am thinking grid it,
+//have start insturctions top, then score, then restart or start
