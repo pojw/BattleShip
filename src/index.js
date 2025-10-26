@@ -8,6 +8,18 @@ class controller {
     this.startGame();
   }
 
+  blind() {
+    let screen = document.createElement("div");
+    screen.classList.add("screen");
+
+    let button = document.createElement("button");
+    button.addEventListener("click", () => {
+      document.body.removeChild(screen);
+    });
+    screen.appendChild(button);
+    document.body.appendChild(screen);
+    button.textContent = "Player Swtiching Confirmation";
+  }
   GameBoard(currentPlayer) {
     let insructions = document.getElementById("instructions");
     insructions.textContent = this.currentStep();
@@ -176,6 +188,8 @@ class controller {
         element.classList.add("buttonShips");
         element.addEventListener("click", () => {
           this[player].currentShip = i;
+          console.log(this[player].currentShip);
+
           this.shipLocation(player, i);
         });
         ships.appendChild(element);
@@ -194,15 +208,15 @@ class controller {
   }
   currentStep() {
     if (this.player1.placeShips.length < 5) {
-      return "Current Step\nPlayer 1 Place Ships \n";
+      return " 1 Place Ships \n";
     } else if (this.player2.placeShips.length == 0) {
       return "Press Done";
     } else if (this.player2.placeShips.length < 5) {
-      return "Current Step\nPlayer 2 Place Ships \n";
+      return "Player 2 Place Ships \n";
     } else if (this.player1.turn) {
-      return "Current Step\nPlayer 1 turn \n";
+      return "Player 1 turn \n";
     } else if (this.player2.turn) {
-      return "Current Step\nPlayer 2 turn \n";
+      return "Player 2 turn \n";
     } else {
       return "";
     }
@@ -210,17 +224,24 @@ class controller {
   settings() {
     let area = document.getElementById("settings");
     area.textContent = "";
+    area.classList.add("settingText");
+    let step = document.createElement("div");
+    step.textContent = "Current Step";
+    area.appendChild(step);
     let insructions = document.createElement("div");
     insructions.textContent = this.currentStep();
     insructions.id = "instructions";
     area.appendChild(insructions);
+
     let stats = document.createElement("div");
     stats.textContent = `${this.player1.player} Wins: ${this.player1.wins}
    \n${this.player2.player} Wins: ${this.player2.wins}
    \n `;
+
     area.appendChild(stats);
 
     let button = document.createElement("button");
+    button.classList.add("settingButton");
     button.addEventListener("click", () => {
       this.reset();
     });
@@ -228,6 +249,8 @@ class controller {
     area.appendChild(button);
 
     let start = document.createElement("button");
+    start.classList.add("settingButton");
+
     start.textContent = "Start";
     start.addEventListener("click", () => {
       this.checkStart();
@@ -236,18 +259,15 @@ class controller {
   }
   switchTurns(currentPlayer) {
     this[currentPlayer].turn = false;
+    this.blind();
+    if (currentPlayer == "player1") {
+      this.player2.turn = true;
 
-    setTimeout(() => {
-      //eventlauyyy come back and set a blcoking screen saying is other player ready
-      if (currentPlayer == "player1") {
-        this.player2.turn = true;
-
-        this.GameBoard("player2");
-      } else {
-        this.player1.turn = true;
-        this.GameBoard("player1");
-      }
-    }, 1000);
+      this.GameBoard("player2");
+    } else {
+      this.player1.turn = true;
+      this.GameBoard("player1");
+    }
   }
 
   placeShipsRandomly() {
@@ -276,10 +296,7 @@ class controller {
   newBoard(player) {
     let gameboard = document.getElementById(player);
     gameboard.textContent = "";
-    if (this.player2.placeShips.length == 4) {
-      let instructions = (document.getElementById("instructions").textContent =
-        "Press Done");
-    }
+
     for (let i in this[player].gameboard.board) {
       for (let j in this[player].gameboard.board[i]) {
         let div = document.createElement("Button");

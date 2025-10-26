@@ -29,6 +29,7 @@ body {
   background-color: grey;
   border: none;
 }
+
 .hitShip {
   background-color: red;
 }
@@ -79,10 +80,26 @@ body {
   height: 100%;
 }
 #settings {
+  display: grid;
+  grid-template-rows: 10px 70px 150px 50px 50px;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+}
+.settingButton {
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+}
+.screen {
+  height: 100vh;
+  width: 100vw;
+  background-color: rgb(27, 39, 218);
   display: flex;
   align-items: center;
-  flex-direction: column;
   justify-content: center;
-  border: 2px green solid;
-  height: 100%;
+  z-index: 999;
+  top: 0;
+  left: 0;
+  position: fixed;
 }

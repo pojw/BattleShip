@@ -32,7 +32,7 @@ export class GameBoard {
   placeShip(name, start) {
     start[0] = parseInt(start[0]);
     start[1] = parseInt(start[1]);
-
+    console.log(name);
     if (!this.checkPlace(name, start)) {
       return "Already Placed";
     }
@@ -60,7 +60,7 @@ export class GameBoard {
         return "Already Placed";
       }
       if (start[1] + name.length > 10) return "Out of bounce on Y-axis";
-      for (let i = start[1]; i < 5 + start[1]; i++) {
+      for (let i = start[1]; i < name.length + start[1]; i++) {
         this.board[i][start[0]] = "ship";
         name.hits[hit] = [start[0], i];
         name.space([start[0], i]);
