@@ -1,40 +1,39 @@
 export class Ship {
   constructor(id, length, orientation) {
-    (this.id = id), (this.length = length);
-
-    (this.orientation = orientation),
-      (this.hits = new Array(this.length).fill(null));
-    this.noZone = new Set();
+    this.id = id;
+    this.length = length;
+    this.orientation = orientation;
+    this.lift();
   }
 
-  lengths() {
-    return this.length;
-  }
-  space(point) {
-    this.noZone.add(JSON.stringify(point));
+  // Every square this ship would cover if it started at [x, y].
+  squaresFrom([x, y]) {
+    return Array.from({ length: this.length }, (_, i) =>
+      this.orientation === "hori" ? [x + i, y] : [x, y + i]
+    );
   }
 
-  gotHit(point) {
-    for (let i = 0; i < this.hits.length; i++) {
-      if (point[0] == this.hits[i][0] && point[1] == this.hits[i][1]) {
-        this.hits.splice(i, 1);
-      }
-    }
-    if (this.sunkChecking()) {
-      return "Sunk";
-    }
+  occupy(squares) {
+    this.squares = squares;
+    this.remaining = [...squares];
+  }
+
+  // Take the ship off the board.
+  lift() {
+    this.squares = [];
+    this.remaining = [];
+  }
+
+  gotHit([x, y]) {
+    this.remaining = this.remaining.filter(([a, b]) => a !== x || b !== y);
+    if (this.sunkChecking()) return "Sunk";
   }
 
   sunkChecking() {
-    if (this.hits.length == 0) {
-      return true;
-    } else return false;
+    return this.squares.length > 0 && this.remaining.length === 0;
   }
+
   changeOrientation() {
-    if (this.orientation == "hori") {
-      this.orientation = "vert";
-    } else {
-      this.orientation = "hori";
-    }
+    this.orientation = this.orientation === "hori" ? "vert" : "hori";
   }
 }

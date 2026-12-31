@@ -1,124 +1,98 @@
+export const BOARD_SIZE = 10;
+
+const inRange = (n) => n >= 0 && n < BOARD_SIZE;
+
+// Points are always [x, y]. The board is stored by row, so read board[y][x].
 export class GameBoard {
   constructor() {
-    this.board = [];
-    this.ships = [];
-    this.cantPlace = new Set();
+    this.createBoard();
   }
 
   createBoard() {
-    this.board = [];
-    for (let i = 0; i < 10; i++) {
-      this.board.push(new Array(10).fill("blank"));
-    }
+    this.ships = [];
+    this.board = Array.from({ length: BOARD_SIZE }, () =>
+      new Array(BOARD_SIZE).fill("blank")
+    );
     return this.board;
   }
-  checkPlace(name, start) {
-    if (name.orientation == "hori") {
-      for (let i = start[0]; i < 5 + start[0]; i++) {
-        if (this.cantPlace.has(JSON.stringify([i, start[1]]))) {
-          return false;
-        }
-      }
-    } else {
-      for (let i = start[1]; i < 5 + start[1]; i++) {
-        if (this.cantPlace.has(JSON.stringify([start[0], i]))) {
-          return false;
-        }
-      }
-      return true;
-    }
-    return true;
-  }
-  placeShip(name, start) {
-    start[0] = parseInt(start[0]);
-    start[1] = parseInt(start[1]);
 
-    if (!this.checkPlace(name, start)) {
+  // The reason a ship cannot go here, or null when it fits.
+  placementProblem(ship, start) {
+    const squares = ship.squaresFrom(start);
+    if (!squares.every(([x]) => inRange(x))) return "Out of bounds on X-axis";
+    if (!squares.every(([, y]) => inRange(y))) return "Out of bounds on Y-axis";
+    if (squares.some(([x, y]) => this.board[y][x] !== "blank")) {
       return "Already Placed";
     }
-    let hit = 0;
-    if (name.orientation == "hori") {
-      console.log(start[0], start[1], name.length);
-      console.log(start[0] + name.length);
-      if (start[0] + name.length > 10) return "Out of bounds on X-axis";
-      for (let i = start[0]; i < name.length + start[0]; i++) {
-        this.board[start[1]][i] = "ship";
-        name.hits[hit] = [i, start[1]];
-        name.space([i, start[1]]);
+    return null;
+  }
 
-        hit += 1;
-      }
-      this.ships.push(name);
-      this.addNozone(name.noZone);
-      console.log(this.cantPlace);
-      console.log(name.noZone);
+  checkPlace(ship, start) {
+    return this.placementProblem(ship, start) === null;
+  }
 
-      return this.board[start[1]];
-    } else {
-      if (!this.checkPlace(name, start)) {
-        return "Already Placed";
-      }
-      if (start[1] + name.length > 10) return "Out of bounds on Y-axis";
-      for (let i = start[1]; i < 5 + start[1]; i++) {
-        this.board[i][start[0]] = "ship";
-        name.hits[hit] = [start[0], i];
-        name.space([start[0], i]);
+  // Returns the changed row for a horizontal ship, the whole board for a
+  // vertical one, or the reason the ship could not be placed.
+  placeShip(ship, start) {
+    const point = start.map(Number);
+    const problem = this.placementProblem(ship, point);
+    if (problem) return problem;
 
-        hit += 1;
-      }
-      this.ships.push(name);
-      this.addNozone(name.noZone);
-      console.log(name.noZone);
-      console.log(this.cantPlace);
-      console.log("f");
-      return this.board;
+    this.removeShip(ship);
+    const squares = ship.squaresFrom(point);
+    for (const [x, y] of squares) this.board[y][x] = "ship";
+    ship.occupy(squares);
+    this.ships.push(ship);
+
+    return ship.orientation === "hori" ? this.board[point[1]] : this.board;
+  }
+
+  removeShip(ship) {
+    if (!this.ships.includes(ship)) return;
+    for (const [x, y] of ship.squares) this.board[y][x] = "blank";
+    ship.lift();
+    this.ships = this.ships.filter((other) => other !== ship);
+  }
+
+  placeRandomly(fleet) {
+    for (const ship of [...this.ships]) this.removeShip(ship);
+    const pick = (limit) => Math.floor(Math.random() * limit);
+    for (const ship of fleet) {
+      do {
+        if (pick(2)) ship.changeOrientation();
+      } while (
+        typeof this.placeShip(ship, [pick(BOARD_SIZE), pick(BOARD_SIZE)]) ===
+        "string"
+      );
     }
   }
-  addNozone(points) {
-    for (let point of points) {
-      console.log(point);
-      this.cantPlace.add(point);
-    }
+
+  shipAt([x, y]) {
+    return this.ships.find((ship) =>
+      ship.squares.some(([a, b]) => a === x && b === y)
+    );
   }
+
   receiveAttack(point) {
-    //checking if it can change teh carrier feature
+    const [x, y] = point.map(Number);
+    if (!inRange(x) || !inRange(y)) return "Out of bounds";
 
-    if (this.board[point[1]][point[0]] == "ship") {
-      console.log("hit");
-      for (let ship of this.ships) {
-        for (let j of ship.hits) {
-          if (point[0] == j[0] && point[1] == j[1]) {
-            if (ship.gotHit(point) == "Sunk") {
-              console.log("sunked");
-              this.board[point[1]][point[0]] = "hit";
-              return "Sunk";
-            }
-            this.board[point[1]][point[0]] = "hit";
-            return "Hit";
-          }
-        }
-      }
+    switch (this.board[y][x]) {
+      case "hit":
+        return "Already Hit";
+      case "miss":
+        return "Already Missed";
+      case "ship":
+        this.board[y][x] = "hit";
+        return this.shipAt([x, y]).gotHit([x, y]) || "Hit";
+      default:
+        this.board[y][x] = "miss";
+        return "Miss";
     }
-    if (this.board[point[1]][point[0]] == "hit") return "Already Hit";
-    if (this.board[point[1]][point[0]] == "blank") {
-      this.board[point[1]][point[0]] = "miss";
-      return "miss";
-    }
-    if (this.board[point[1]][point[0]] == "miss") return "Already Missed";
-    return false;
   }
+
   sunkAllCheck() {
-    for (let i of this.ships) {
-      console.log(i);
-      if (!i.sunkChecking()) {
-        return false;
-      }
-    }
-    return "All Sunk";
+    if (this.ships.length === 0) return false;
+    return this.ships.every((ship) => ship.sunkChecking()) && "All Sunk";
   }
 }
-
-// next feature will be to not display the board if it not your turn,
-//    idea, have player one render theres, player two have it all be blank
-//    once you hit and switch turns, then have player 1 blank and show player 2 ships
-//
