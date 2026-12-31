@@ -1,23 +1,28 @@
 import { GameBoard } from "./Gameboard";
 import { Ship } from "./ship";
+
+const FLEET = [
+  ["Carrier", 5],
+  ["Battleship", 4],
+  ["Cruiser", 3],
+  ["Submarine", 3],
+  ["Destroyer", 2],
+];
+
 export class Player {
-  constructor(player) {
-    this.player = player;
-    this.gameboard = new GameBoard();
-    this.gameboard.createBoard();
-    this.turn = false;
-    this.ships = [
-      new Ship("Carrier", 5, "hori"),
-      new Ship("Battleship", 4, "hori"),
-      new Ship("Cruiser", 3, "hori"),
-      new Ship("Submarine", 3, "hori"),
-      new Ship("Destroyer", 2, "hori"),
-    ];
+  constructor(name) {
+    this.name = name;
     this.wins = 0;
-    this.currentShip = "";
-    this.placeShips = [];
+    this.gameboard = new GameBoard();
+    this.newFleet();
+  }
+
+  newFleet() {
+    this.gameboard.createBoard();
+    this.ships = FLEET.map(([id, length]) => new Ship(id, length, "hori"));
+  }
+
+  fleetReady() {
+    return this.gameboard.ships.length === this.ships.length;
   }
 }
-
-//next feature is the players and havng the proper identificaiotn towards them,
-//after creating players calss, I wil create the UI for it
