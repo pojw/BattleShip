@@ -1,16 +1,15 @@
-// webpack.config.js
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 
-module.exports = {
-  mode: "development",
+module.exports = (env, { mode }) => ({
+  mode: mode || "development",
   entry: "./src/index.js",
   output: {
     filename: "index.js",
     path: path.resolve(__dirname, "dist"),
     clean: true,
   },
-  devtool: "eval-source-map",
+  devtool: mode === "production" ? false : "eval-source-map",
   devServer: {
     watchFiles: ["./src/index.html"],
   },
@@ -29,10 +28,6 @@ module.exports = {
         test: /\.html$/i,
         loader: "html-loader",
       },
-      {
-        test: /\.(png|svg|jpg|jpeg|gif)$/i,
-        type: "asset/resource",
-      },
     ],
   },
-};
+});

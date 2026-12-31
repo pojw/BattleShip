@@ -1,9 +1,12 @@
 {
   "name": "battleship",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "start": "webpack serve --open --mode development",
+    "build": "webpack --mode production",
+    "test:watch": "jest --watch"
   },
   "repository": {
     "type": "git",
@@ -16,7 +19,7 @@
     "url": "https://github.com/pojw/BattleShip/issues"
   },
   "homepage": "https://github.com/pojw/BattleShip#readme",
-  "description": "",
+  "description": "A two-player Battleship game, built by writing the unit tests first.",
   "devDependencies": {
     "@babel/core": "^7.28.4",
     "@babel/preset-env": "^7.28.3",

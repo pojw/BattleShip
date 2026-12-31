@@ -1,84 +1,488 @@
-/* styles.css */
+/* Drawn like a printed sea chart: white deep water, blue shallows, buff land,
+   and magenta for anything a sailor must not miss. */
+:root {
+  --deep: #ffffff;
+  --shallow: #c9e4ee;
+  --shoal: #9fcfe0;
+  --land: #f5dc93;
+  --ink: #17324a;
+  --magenta: #b0146f;
+  --line: rgb(23 50 74 / 0.22);
+  --water-name: "Libre Caslon Text", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background-color: rgb(68, 14, 122);
-  display: grid;
-  grid-template-columns: 35vw 10vw 35vw;
-  grid-template-rows: 100vh;
-  border: 3px red solid;
-  color: white;
-  justify-content: center;
-  align-items: center;
-  white-space: pre-line;
+  margin: 0 auto;
+  max-width: 72rem;
+  min-height: 100vh;
+  padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
+  background: var(--shallow);
+  color: var(--ink);
+  font: 400 1rem/1.5 Cabin, "Gill Sans", sans-serif;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(10, 10%);
-  grid-template-rows: repeat(10, 10%);
-  border: 3px rgb(0, 255, 136) solid;
-  aspect-ratio: 1 / 1;
-}
-.cell {
-  background-color: red;
-  width: 1fr;
-  height: 1fr;
-  align-content: center;
-  text-align: center;
-  border: 1px rgb(93, 102, 98) solid;
-  aspect-ratio: 1 / 1;
+html {
+  background: var(--shallow);
 }
 
-.hitShip {
-  background-color: black;
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
 }
-.miss {
-  background-color: yellow;
+
+ul {
+  padding: 0;
+  list-style: none;
 }
-.highlight {
-  background-color: yellow;
+
+h1,
+h2 {
+  font: italic 400 1.5rem/1.2 var(--water-name);
 }
-#player1Ships,
-#player2Ships {
-  border: 2px black solid;
-  height: 10vh;
-  grid-template-rows: 50% 50%;
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
 }
-#rotate {
+
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+
+/* Header */
+.masthead {
   display: flex;
-  justify-self: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
 }
-.hidden {
-  display: none;
+
+.masthead h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+.score {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+
+.status {
+  min-height: 2rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Buttons */
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #24506f;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button.quiet:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button.wide {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Board */
+.chart {
+  display: grid;
+  grid-template: 1.5rem auto / 1.5rem minmax(0, 1fr);
+}
+
+.axis {
+  display: grid;
+  font-size: 0.875rem;
+  place-items: center;
+}
+
+.across {
+  grid-area: 1 / 2;
+  grid-template-columns: repeat(10, 1fr);
+  padding: 0 9px;
+}
+
+.down {
+  grid-area: 2 / 1;
+  grid-template-rows: repeat(10, 1fr);
+  padding: 9px 0;
+}
+
+/* The black and white scale bar around the edge of a chart. One bar per square. */
+.neatline {
+  --bars: var(--ink) 0 10%, #fff 10% 20%;
+  grid-area: 2 / 2;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, var(--bars)) center top / calc(100% - 16px) 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--bars)) center bottom / calc(100% - 16px) 7px no-repeat,
+    repeating-linear-gradient(var(--bars)) left center / 7px calc(100% - 16px) no-repeat,
+    repeating-linear-gradient(var(--bars)) right center / 7px calc(100% - 16px) no-repeat,
+    #fff;
+}
+
+.squares {
+  display: grid;
+  grid-template: repeat(10, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
+  aspect-ratio: 1;
+  outline: 1px solid var(--ink);
+  background: var(--deep)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%239fcfe0' stroke-width='.4'%3E%3Cpath fill='%23e6f3f8' d='M0 58C14 52 20 66 33 70S46 88 60 90 70 100 72 100H0Z'/%3E%3Cpath fill='%23c9e4ee' d='M0 74C10 70 17 80 26 84S38 96 42 100H0Z'/%3E%3Cpath fill='%23e6f3f8' d='M62 0C60 10 72 14 76 22S90 30 100 28V0Z'/%3E%3Cpath fill='%23c9e4ee' d='M80 0C80 8 90 12 100 12V0Z'/%3E%3C/g%3E%3C/svg%3E")
+    center / cover;
+}
+
+.square {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 var(--line);
+  background: transparent;
+  color: inherit;
+}
+
+button.square {
+  cursor: crosshair;
+}
+
+button.square:focus-visible {
+  z-index: 3;
+  outline-offset: -3px;
+}
+
+.enemy button.square.blank:hover {
+  background: rgb(23 50 74 / 0.2);
+}
+
+.square.fits {
+  background: rgb(23 50 74 / 0.35);
+}
+
+.square.blocked {
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(176 20 111 / 0.5) 0 4px,
+    rgb(176 20 111 / 0.15) 4px 8px
+  );
+}
+
+/* A miss is an open ring, a hit is a filled disc with a cross. */
+.square.miss::after,
+.square.hit::after {
+  content: "";
   position: absolute;
-  background-color: #f1f1f1;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  inset: 33%;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.square.hit {
+  z-index: 2;
+}
+
+.square.hit::after {
+  inset: 18%;
+  border: 1.5px solid #fff;
+  background:
+    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    var(--magenta);
+}
+
+.square.last::after {
+  animation: land 0.3s ease-out;
+}
+
+@keyframes land {
+  from {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Ships */
+.vessel {
   z-index: 1;
+  pointer-events: none;
 }
-.show {
+
+.vessel svg,
+.art svg {
   display: block;
-}
-.text {
-  color: red;
-}
-.buttonShips {
-  width: 40px;
-  border: red 2px solid;
-  height: 40px;
-}
-#player1Side,
-#player2Side {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  border: 2px rgb(175, 243, 17) solid;
+  width: 100%;
   height: 100%;
 }
-#settings {
+
+.hull {
+  fill: #6f8799;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.deck {
+  fill: #dbe5ea;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+
+.gun {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+/* Charts ring a wreck with a dotted line. */
+.vessel.sunk {
+  border: 2px dotted var(--magenta);
+  border-radius: 999px;
+  background: rgb(176 20 111 / 0.12);
+}
+
+.vessel.sunk svg {
+  opacity: 0.55;
+}
+
+/* Setup */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.setup .chart,
+.enemy {
+  width: 100%;
+  max-width: calc(100vh - 13rem);
+  min-width: min(100%, 22rem);
+}
+
+.harbour {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ink);
+  background: var(--land);
+}
+
+.berths {
+  display: grid;
+}
+
+.berth,
+.roster li {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+}
+
+.berth {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.berth:hover {
+  background: rgb(255 255 255 / 0.45);
+}
+
+.berth[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+.berth.placed .art {
+  opacity: 0.35;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.note {
+  white-space: nowrap;
+}
+
+.art {
+  width: calc(var(--length) * 1.4rem);
+  max-width: 100%;
+}
+
+/* Handover */
+.handover {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  align-content: center;
+  min-height: 55vh;
+  padding: clamp(1.5rem, 6vw, 4rem);
+  border: 1px solid var(--ink);
+  background: var(--land);
+}
+
+.handover h2 {
+  text-wrap: balance;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+.report-title {
+  font-weight: 600;
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+.report .hit,
+.report .sunk {
+  color: #96105e;
+  font-weight: 600;
+}
+
+/* Battle */
+.battle {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.side-head {
   display: flex;
   align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  border: 2px green solid;
-  height: 100%;
+  justify-content: space-between;
+  min-height: 2.75rem;
+}
+
+.roster li {
+  min-height: 2rem;
+  padding: 0.1rem 0;
+}
+
+.roster .art {
+  width: calc(var(--length) * 1.1rem);
+}
+
+.roster .sunk .name {
+  text-decoration: line-through;
+}
+
+.roster .sunk .note {
+  color: var(--magenta);
+  font-weight: 600;
+}
+
+.roster .sunk .art {
+  opacity: 0.35;
+}
+
+/* Dialog */
+dialog {
+  max-width: 26rem;
+  padding: 1.5rem;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+}
+
+dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+dialog::backdrop {
+  background: rgb(23 50 74 / 0.55);
+}
+
+@media (max-width: 52rem) {
+  .setup,
+  .battle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setup .chart,
+  .enemy {
+    max-width: none;
+  }
+
+  .harbour {
+    margin-top: 0;
+  }
+
+  .art {
+    width: calc(var(--length) * 1.1rem);
+  }
+
+  .score {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+
+  .masthead .button {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square.last::after {
+    animation: none;
+  }
 }

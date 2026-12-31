@@ -3,19 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta name="theme-color" content="#c9e4ee" />
+    <meta
+      name="description"
+      content="A two-player Battleship game built from its unit tests."
+    />
+    <title>Battleship</title>
   </head>
-  <body id="content">
-    <div id="player1Side">
-      <div id="player1Ships">ddd</div>
-      <div id="player1" class="grid">dd</div>
-    </div>
-    <div id="settings">
-      <div>restart</div>
-    </div>
-    <div id="player2Side">
-      <div id="player2Ships">ddd</div>
-      <div id="player2" class="grid">dd</div>
-    </div>
+  <body>
+    <header class="masthead">
+      <h1>Battleship</h1>
+      <p id="score" class="score"></p>
+      <button id="new-game" class="button quiet" type="button">New game</button>
+    </header>
+    <p id="status" class="status" role="status"></p>
+    <main id="stage"></main>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title">Start a new game?</h2>
+        <p>Both fleets come off the board. The win count stays.</p>
+        <div class="actions">
+          <button class="button" value="yes">Start new game</button>
+          <button class="button quiet" value="no" autofocus>Keep playing</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
