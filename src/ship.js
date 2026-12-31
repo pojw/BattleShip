@@ -1,15 +1,8 @@
-export function fun() {
-  return 2;
-}
-export function read() {
-  return 3;
-}
-
-export class ship {
-  constructor(id, length, orintation) {
+export class Ship {
+  constructor(id, length, orientation) {
     (this.id = id), (this.length = length);
 
-    (this.orintation = orintation),
+    (this.orientation = orientation),
       (this.hits = new Array(this.length).fill(null));
     this.noZone = new Set();
   }
@@ -28,7 +21,7 @@ export class ship {
       }
     }
     if (this.sunkChecking()) {
-      return "Sunked";
+      return "Sunk";
     }
   }
 
@@ -37,17 +30,11 @@ export class ship {
       return true;
     } else return false;
   }
-  changeOrintation() {
-    if (this.orintation == "hori") {
-      this.orintation = "vert";
+  changeOrientation() {
+    if (this.orientation == "hori") {
+      this.orientation = "vert";
     } else {
-      this.orintation = "hori";
+      this.orientation = "hori";
     }
   }
 }
-let shipTypes = { Carrier: 4, battleship: 4 };
-let testing = new ship("fsafd");
-//basically need a ship funcitn with the abilyt to know the oritnaition,
-//lenght, orintation, one of poisiton hit, how many hit, and if sunk
-//hit idea, proably have an area of it and start with null,
-//  then replace with hit an dthe array index.

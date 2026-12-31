@@ -1,14 +1,14 @@
-import { isWebTarget } from "webpack-dev-server";
 import { GameBoard } from "./Gameboard";
-import { ship } from "./ship";
+import { Ship } from "./ship";
 describe("Gameboard Functions", () => {
   let board;
+  let Carrier;
   beforeEach(() => {
     board = new GameBoard();
     board.createBoard();
-    Carrier = new ship("Carrier", 5, "hori");
+    Carrier = new Ship("Carrier", 5, "hori");
   });
-  it("Creating Boared", () => {
+  it("Creates a blank 10 by 10 board", () => {
     const expected = Array.from({ length: 10 }, () =>
       new Array(10).fill("blank")
     );
@@ -57,7 +57,7 @@ describe("Gameboard Functions", () => {
     ]);
   });
   it("place first vertical ship", () => {
-    Carrier.changeOrintation();
+    Carrier.changeOrientation();
     expect(board.placeShip(Carrier, [0, 2])).toEqual([
       [
         "blank",
@@ -181,58 +181,58 @@ describe("Gameboard Functions", () => {
       ],
     ]);
   });
-  it("Out of bounce on x axis", () => {
-    expect(board.placeShip(Carrier, [5, 9])).toEqual("Out of bounce on X-axis");
+  it("Out of bounds on x axis", () => {
+    expect(board.placeShip(Carrier, [5, 9])).toEqual("Out of bounds on X-axis");
   });
-  it("Out of bounce on y axis", () => {
-    Carrier.changeOrintation();
+  it("Out of bounds on y axis", () => {
+    Carrier.changeOrientation();
 
-    expect(board.placeShip(Carrier, [0, 5])).toEqual("Out of bounce on Y-axis");
+    expect(board.placeShip(Carrier, [0, 5])).toEqual("Out of bounds on Y-axis");
   });
   it("First attack", () => {
     board.placeShip(Carrier, [0, 0]);
-    expect(board.reivceAttack([3, 0])).toEqual("Hit");
+    expect(board.receiveAttack([3, 0])).toEqual("Hit");
   });
-  it("Sunk Horizaton", () => {
+  it("Sinks a horizontal ship", () => {
     board.placeShip(Carrier, [0, 0]);
-    board.reivceAttack([0, 0]);
-    board.reivceAttack([1, 0]);
-    board.reivceAttack([2, 0]);
-    board.reivceAttack([3, 0]);
-    expect(board.reivceAttack([4, 0])).toEqual("Sunked");
+    board.receiveAttack([0, 0]);
+    board.receiveAttack([1, 0]);
+    board.receiveAttack([2, 0]);
+    board.receiveAttack([3, 0]);
+    expect(board.receiveAttack([4, 0])).toEqual("Sunk");
   });
-  it("Sunk Vertifical", () => {
-    Carrier.changeOrintation();
+  it("Sinks a vertical ship", () => {
+    Carrier.changeOrientation();
     board.placeShip(Carrier, [0, 0]);
-    board.reivceAttack([0, 0]);
+    board.receiveAttack([0, 0]);
 
-    board.reivceAttack([0, 1]);
-    board.reivceAttack([0, 2]);
-    board.reivceAttack([0, 3]);
-    expect(board.reivceAttack([0, 4])).toEqual("Sunked");
+    board.receiveAttack([0, 1]);
+    board.receiveAttack([0, 2]);
+    board.receiveAttack([0, 3]);
+    expect(board.receiveAttack([0, 4])).toEqual("Sunk");
   });
-  it("Hitting twice", () => {
-    board.reivceAttack([0, 0]);
-    expect(board.reivceAttack([0, 0])).toEqual("Already Missed");
+  it("Reports a repeated miss", () => {
+    board.receiveAttack([0, 0]);
+    expect(board.receiveAttack([0, 0])).toEqual("Already Missed");
   });
-  it("Cant overlap", () => {
+  it("Ships cannot overlap", () => {
     board.placeShip(Carrier, [0, 0]);
     expect(board.placeShip(Carrier, [0, 0])).toEqual("Already Placed");
   });
-  it("Check if all sunked", () => {
+  it("Reports when every ship is sunk", () => {
     board.placeShip(Carrier, [0, 0]);
-    board.reivceAttack([0, 0]);
-    board.reivceAttack([1, 0]);
-    board.reivceAttack([2, 0]);
-    board.reivceAttack([3, 0]);
-    board.reivceAttack([4, 0]);
-    Large = new ship("Large", 5, "hori");
+    board.receiveAttack([0, 0]);
+    board.receiveAttack([1, 0]);
+    board.receiveAttack([2, 0]);
+    board.receiveAttack([3, 0]);
+    board.receiveAttack([4, 0]);
+    const Large = new Ship("Large", 5, "hori");
     board.placeShip(Large, [0, 2]);
-    board.reivceAttack([0, 2]);
-    board.reivceAttack([1, 2]);
-    board.reivceAttack([2, 2]);
-    board.reivceAttack([3, 2]);
-    board.reivceAttack([4, 2]);
-    expect(board.sunkAllCheck()).toEqual("All Sunked");
+    board.receiveAttack([0, 2]);
+    board.receiveAttack([1, 2]);
+    board.receiveAttack([2, 2]);
+    board.receiveAttack([3, 2]);
+    board.receiveAttack([4, 2]);
+    expect(board.sunkAllCheck()).toEqual("All Sunk");
   });
 });

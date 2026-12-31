@@ -1,6 +1,6 @@
 import { GameBoard } from "./Gameboard";
 import { Player } from "./player";
-import { ship } from "./ship";
+import { Ship } from "./ship";
 import "./styles.css";
 
 class controller {
@@ -37,13 +37,13 @@ class controller {
         div.addEventListener("click", () => {
           if (info == "blank" || info == "ship") {
             if (this[currentPlayer].turn) {
-              let status = this[otherplayer].gameboard.reivceAttack([j, i]);
+              let status = this[otherplayer].gameboard.receiveAttack([j, i]);
               this.GameBoard(currentPlayer);
-              if (status == "Hit" || status == "Sunked") {
+              if (status == "Hit" || status == "Sunk") {
               } else {
                 this.switchTurns(currentPlayer);
               }
-              if (this[otherplayer].gameboard.sunkAllCheck() == "All Sunked") {
+              if (this[otherplayer].gameboard.sunkAllCheck() == "All Sunk") {
                 alert("all sunked");
               }
             }
@@ -108,10 +108,10 @@ class controller {
     if (!this[player].ships.includes(this[player].currentShip)) {
       rotate.textContent = "Rotation: Not selected";
     } else {
-      rotate.textContent = `Rotation: ${this[player].currentShip.orintation}`;
+      rotate.textContent = `Rotation: ${this[player].currentShip.orientation}`;
       rotate.addEventListener("click", () => {
-        this[player].currentShip.changeOrintation();
-        rotate.textContent = `Rotation: ${this[player].currentShip.orintation}`;
+        this[player].currentShip.changeOrientation();
+        rotate.textContent = `Rotation: ${this[player].currentShip.orientation}`;
       });
     }
 
@@ -213,10 +213,10 @@ class controller {
                 [j, i]
               );
               if (
-                valid == "Out of bounce on Y-axis" ||
-                valid == "Out of bounce on X-axis"
+                valid == "Out of bounds on Y-axis" ||
+                valid == "Out of bounds on X-axis"
               ) {
-                alert("Out of bounce on Y-axis");
+                alert("Out of bounds on Y-axis");
               } else if (valid == "Already Placed") {
                 alert("cant overlap");
               } else {

@@ -1,5 +1,5 @@
 import { GameBoard } from "./Gameboard";
-import { ship } from "./ship";
+import { Ship } from "./ship";
 export class Player {
   constructor(player) {
     this.player = player;
@@ -7,11 +7,11 @@ export class Player {
     this.gameboard.createBoard();
     this.turn = false;
     this.ships = [
-      new ship("Carrier", 5, "hori"),
-      new ship("Battleship", 4, "hori"),
-      new ship("Cruiser", 3, "hori"),
-      new ship("Submarine", 3, "hori"),
-      new ship("Destroyer", 2, "hori"),
+      new Ship("Carrier", 5, "hori"),
+      new Ship("Battleship", 4, "hori"),
+      new Ship("Cruiser", 3, "hori"),
+      new Ship("Submarine", 3, "hori"),
+      new Ship("Destroyer", 2, "hori"),
     ];
     this.wins = 0;
     this.currentShip = "";

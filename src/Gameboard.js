@@ -13,7 +13,7 @@ export class GameBoard {
     return this.board;
   }
   checkPlace(name, start) {
-    if (name.orintation == "hori") {
+    if (name.orientation == "hori") {
       for (let i = start[0]; i < 5 + start[0]; i++) {
         if (this.cantPlace.has(JSON.stringify([i, start[1]]))) {
           return false;
@@ -37,10 +37,10 @@ export class GameBoard {
       return "Already Placed";
     }
     let hit = 0;
-    if (name.orintation == "hori") {
+    if (name.orientation == "hori") {
       console.log(start[0], start[1], name.length);
       console.log(start[0] + name.length);
-      if (start[0] + name.length > 10) return "Out of bounce on X-axis";
+      if (start[0] + name.length > 10) return "Out of bounds on X-axis";
       for (let i = start[0]; i < name.length + start[0]; i++) {
         this.board[start[1]][i] = "ship";
         name.hits[hit] = [i, start[1]];
@@ -58,7 +58,7 @@ export class GameBoard {
       if (!this.checkPlace(name, start)) {
         return "Already Placed";
       }
-      if (start[1] + name.length > 10) return "Out of bounce on Y-axis";
+      if (start[1] + name.length > 10) return "Out of bounds on Y-axis";
       for (let i = start[1]; i < 5 + start[1]; i++) {
         this.board[i][start[0]] = "ship";
         name.hits[hit] = [start[0], i];
@@ -80,7 +80,7 @@ export class GameBoard {
       this.cantPlace.add(point);
     }
   }
-  reivceAttack(point) {
+  receiveAttack(point) {
     //checking if it can change teh carrier feature
 
     if (this.board[point[1]][point[0]] == "ship") {
@@ -88,10 +88,10 @@ export class GameBoard {
       for (let ship of this.ships) {
         for (let j of ship.hits) {
           if (point[0] == j[0] && point[1] == j[1]) {
-            if (ship.gotHit(point) == "Sunked") {
+            if (ship.gotHit(point) == "Sunk") {
               console.log("sunked");
               this.board[point[1]][point[0]] = "hit";
-              return "Sunked";
+              return "Sunk";
             }
             this.board[point[1]][point[0]] = "hit";
             return "Hit";
@@ -114,7 +114,7 @@ export class GameBoard {
         return false;
       }
     }
-    return "All Sunked";
+    return "All Sunk";
   }
 }
 
