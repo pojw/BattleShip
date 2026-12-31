@@ -182,12 +182,12 @@ describe("Gameboard Functions", () => {
     ]);
   });
   it("Out of bounds on x axis", () => {
-    expect(board.placeShip(Carrier, [5, 9])).toEqual("Out of bounds on X-axis");
+    expect(board.placeShip(Carrier, [6, 9])).toEqual("Out of bounds on X-axis");
   });
   it("Out of bounds on y axis", () => {
     Carrier.changeOrientation();
 
-    expect(board.placeShip(Carrier, [0, 5])).toEqual("Out of bounds on Y-axis");
+    expect(board.placeShip(Carrier, [0, 6])).toEqual("Out of bounds on Y-axis");
   });
   it("First attack", () => {
     board.placeShip(Carrier, [0, 0]);
@@ -234,5 +234,75 @@ describe("Gameboard Functions", () => {
     board.receiveAttack([3, 2]);
     board.receiveAttack([4, 2]);
     expect(board.sunkAllCheck()).toEqual("All Sunk");
+  });
+
+  // Bugs and edge cases found by reading and playing the game.
+  it("Ships may touch the right and bottom edges", () => {
+    expect(board.checkPlace(Carrier, [5, 9])).toBe(true);
+    Carrier.changeOrientation();
+    expect(board.checkPlace(Carrier, [9, 5])).toBe(true);
+  });
+  it("A vertical ship covers its own length, not always 5", () => {
+    const Destroyer = new Ship("Destroyer", 2, "vert");
+    board.placeShip(Destroyer, [0, 0]);
+    const column = board.board.map((row) => row[0]);
+    expect(column.filter((cell) => cell === "ship")).toHaveLength(2);
+  });
+  it("A short vertical ship fits against the bottom edge", () => {
+    const Destroyer = new Ship("Destroyer", 2, "vert");
+    expect(board.placeShip(Destroyer, [0, 8])).toBe(board.board);
+  });
+  it("A short ship fits in a gap smaller than 5", () => {
+    const Destroyer = new Ship("Destroyer", 2, "hori");
+    board.placeShip(Carrier, [3, 0]);
+    expect(board.placeShip(Destroyer, [0, 0])).not.toEqual("Already Placed");
+  });
+  it("A new board forgets the old ships", () => {
+    board.placeShip(Carrier, [0, 0]);
+    board.createBoard();
+    expect(board.ships).toEqual([]);
+    const Fresh = new Ship("Carrier", 5, "hori");
+    expect(board.placeShip(Fresh, [0, 0])).not.toEqual("Already Placed");
+  });
+  it("An empty board does not count as all sunk", () => {
+    expect(board.sunkAllCheck()).toBe(false);
+  });
+  it("Rejects an attack outside the board", () => {
+    expect(board.receiveAttack([10, 0])).toEqual("Out of bounds");
+    expect(board.receiveAttack([0, -1])).toEqual("Out of bounds");
+  });
+  it("Reports a repeated hit", () => {
+    board.placeShip(Carrier, [0, 0]);
+    board.receiveAttack([0, 0]);
+    expect(board.receiveAttack([0, 0])).toEqual("Already Hit");
+  });
+  it("Placing a ship leaves the given point alone", () => {
+    const point = ["2", "3"];
+    board.placeShip(Carrier, point);
+    expect(point).toEqual(["2", "3"]);
+  });
+
+  // Finishing the features the notes in the code asked for.
+  it("Removes a ship so it can be placed again", () => {
+    board.placeShip(Carrier, [0, 0]);
+    board.removeShip(Carrier);
+    expect(board.ships).toEqual([]);
+    expect(board.board[0]).toEqual(new Array(10).fill("blank"));
+    expect(board.placeShip(Carrier, [2, 0])).not.toEqual("Already Placed");
+  });
+  it("Finds the ship at a point", () => {
+    board.placeShip(Carrier, [0, 0]);
+    expect(board.shipAt([4, 0])).toBe(Carrier);
+    expect(board.shipAt([5, 0])).toBeUndefined();
+  });
+  it("Places a whole fleet at random without overlaps", () => {
+    for (let round = 0; round < 50; round++) {
+      board.createBoard();
+      const fleet = [5, 4, 3, 3, 2].map((n, i) => new Ship(`Ship ${i}`, n, "hori"));
+      board.placeRandomly(fleet);
+      expect(board.ships).toHaveLength(5);
+      const taken = board.board.flat().filter((cell) => cell === "ship");
+      expect(taken).toHaveLength(17);
+    }
   });
 });
