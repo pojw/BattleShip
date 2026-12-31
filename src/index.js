@@ -8,9 +8,9 @@ import { Game } from "./game";
 const byId = (id) => document.getElementById(id);
 
 const PROBLEMS = {
-  "Out of bounds on X-axis": "That runs off the side of the board.",
-  "Out of bounds on Y-axis": "That runs off the bottom of the board.",
-  "Already Placed": "Another ship is already there.",
+  "Out of bounds on X-axis": "It won't fit, that's off the side.",
+  "Out of bounds on Y-axis": "It won't fit, that's off the bottom.",
+  "Already Placed": "There's already a ship there.",
 };
 
 // Draws the game and passes clicks to it. The rules live in game.js.
@@ -63,7 +63,7 @@ class Controller {
     this.screen = "setup";
     this.aim = null;
     this.selected = this.game.active.ships[0];
-    this.say(`${this.game.active.name}, place your fleet.`);
+    this.say(`${this.game.active.name}, hide your ships.`);
     this.drawSetup();
   }
 
@@ -105,7 +105,7 @@ class Controller {
         }),
         h("div", { class: "harbour" },
           h("h2", {}, "Your fleet"),
-          h("p", {}, "Pick a ship, then a square. Pick a placed ship to move it."),
+          h("p", {}, "Pick a ship, then click where it goes. Changed your mind? Click it again to move it."),
           h("ul", { class: "berths" }, ...fleet),
           h("div", { class: "actions" },
             h("button", {
@@ -114,24 +114,24 @@ class Controller {
               disabled: !this.selected,
               title: "Shortcut: R",
               onclick: () => this.rotate(),
-            }, "Rotate (R)"),
+            }, "Turn it (R)"),
             h("button", {
               type: "button",
               class: "button quiet",
               onclick: () => this.placeRandomly(),
-            }, "Place randomly"),
+            }, "Surprise me"),
             h("button", {
               type: "button",
               class: "button quiet",
               disabled: gameboard.ships.length === 0,
               onclick: () => this.clear(),
-            }, "Clear board")),
+            }, "Start over")),
           h("button", {
             type: "button",
             class: "button wide",
             disabled: left > 0,
             onclick: () => this.confirmFleet(),
-          }, left ? `${left} ${left === 1 ? "ship" : "ships"} left to place` : "Confirm fleet")))
+          }, left ? `${left} ${left === 1 ? "ship" : "ships"} to go` : "I'm ready")))
     );
     this.preview(this.aim);
   }
@@ -156,7 +156,7 @@ class Controller {
   pickUp(ship) {
     this.game.active.gameboard.removeShip(ship);
     this.selected = ship;
-    this.say(`Choose a square for the ${ship.id}.`);
+    this.say(`Where should the ${ship.id} go?`);
     this.drawSetup();
   }
 
@@ -170,15 +170,15 @@ class Controller {
     }
     const problem = gameboard.placementProblem(ship, point);
     if (problem) {
-      this.say(`${PROBLEMS[problem]} Try another square or rotate the ${ship.id}.`);
+      this.say(`${PROBLEMS[problem]} Try somewhere else, or turn the ${ship.id}.`);
       return;
     }
     gameboard.placeShip(ship, point);
     this.selected = this.nextUnplaced();
     this.say(
       this.selected
-        ? `${ship.id} placed at ${squareName(point)}. Next, the ${this.selected.id}.`
-        : "All ships placed. Confirm your fleet when you are happy with it."
+        ? `Got it. Now the ${this.selected.id}.`
+        : "That's everyone. Happy with it?"
     );
     this.drawSetup();
   }
@@ -187,7 +187,7 @@ class Controller {
     if (!this.selected) return;
     this.selected.changeOrientation();
     const way = this.selected.orientation === "hori" ? "across" : "down";
-    this.say(`${this.selected.id} now points ${way}.`);
+    this.say(`The ${this.selected.id} goes ${way} now.`);
     this.preview(this.aim);
   }
 
@@ -195,14 +195,14 @@ class Controller {
     const { gameboard, ships } = this.game.active;
     gameboard.placeRandomly(ships);
     this.selected = undefined;
-    this.say("All ships placed. Confirm your fleet when you are happy with it.");
+    this.say("That's everyone. Happy with it?");
     this.drawSetup();
   }
 
   clear() {
     this.game.active.newFleet();
     this.selected = this.game.active.ships[0];
-    this.say("Board cleared.");
+    this.say("All clear. Start with the Carrier.");
     this.drawSetup();
   }
 
@@ -222,15 +222,15 @@ class Controller {
       type: "button",
       class: "button",
       onclick: () => (placing ? this.showSetup() : this.showBattle()),
-    }, placing ? "Place my fleet" : "Start my turn");
+    }, placing ? "Hide my ships" : "My turn");
 
     this.say("");
     this.draw(
       h("section", { class: "handover" },
         h("h2", {}, `Pass the screen to ${active.name}`),
-        h("p", {}, `${opponent.name}, look away once you have handed it over.`),
+        h("p", {}, `${opponent.name}, no peeking!`),
         ...(report.length
-          ? [h("p", { class: "report-title" }, `${opponent.name} fired at:`),
+          ? [h("p", { class: "report-title" }, `What ${opponent.name} just did to you:`),
              h("ul", { class: "report" }, ...report)]
           : []),
         button)
@@ -245,7 +245,7 @@ class Controller {
     this.viewer = this.game.active;
     this.target = this.game.opponent;
     this.lastShot = null;
-    this.say(`${this.viewer.name}, choose a square to fire at.`);
+    this.say(`${this.viewer.name}, take your shot.`);
     this.drawBattle();
   }
 
@@ -284,7 +284,7 @@ class Controller {
           h("div", { class: "side-head" },
             h("h2", {}, over ? `${viewer.name}'s fleet` : "Your fleet")),
           boardView(viewer.gameboard, { label: "Your fleet", showShips: true }),
-          h("h3", {}, "Enemy ships"),
+          h("h3", {}, "Their ships"),
           this.roster(target)))
     );
     if (next) next.focus();
@@ -297,7 +297,7 @@ class Controller {
       art.innerHTML = shipArt(ship.length);
       return h("li", { class: sunk ? "sunk" : "" },
         h("span", { class: "name" }, ship.id), art,
-        h("span", { class: "note" }, sunk ? "Sunk" : "Afloat"));
+        h("span", { class: "note" }, sunk ? "Sunk" : "Still out there"));
     }));
   }
 
@@ -305,19 +305,19 @@ class Controller {
     const result = this.game.attack(point);
     const name = squareName(point);
     if (result.startsWith("Already")) {
-      this.say(`You already fired at ${name}. Choose another square.`);
+      this.say(`You already tried ${name}. Pick another one.`);
       return;
     }
     this.lastShot = point;
     if (this.game.phase === "over") {
-      this.say(`${this.game.winner.name} wins. Every enemy ship is sunk.`);
+      this.say(`${this.game.winner.name} wins! That was the last ship.`);
     } else if (result === "Sunk") {
       const ship = this.target.gameboard.shipAt(point);
-      this.say(`${name}: you sank the ${ship.id}. Fire again.`);
+      this.say(`You sank their ${ship.id}! Go again.`);
     } else if (result === "Hit") {
-      this.say(`${name}: hit. Fire again.`);
+      this.say(`Hit at ${name}! Go again.`);
     } else {
-      this.say(`${name}: miss. Your turn is over.`);
+      this.say(`Nothing at ${name}. That's your turn.`);
     }
     this.drawBattle();
   }

@@ -1,23 +1,16 @@
-# Battleship, tests first
+# Battleship
 
-A two-player Battleship game for the browser, built around one idea: **write the unit tests first, then create the application from them.**
+I built this to try out an idea: write the unit tests first, and then make the application out of them.
 
-![A battle in progress, with hits, misses and two sunk ships](docs/battle.jpg)
+So before there was a board to click on, there were tests saying what a ship is, what happens when it gets hit, and when it sinks. The code came from trying to make those pass.
 
-## The idea
+![A game in progress](docs/battle.jpg)
 
-Before building a screen, describe what the game must do as small tests. Then write just enough code to make each test pass. Once the rules work, the screen only has to show them.
+## Why tests first?
 
-1. **Write a test** that says what should happen.
-2. **Run it and watch it fail.** The feature does not exist yet, so it should.
-3. **Write the code** until the test passes.
-4. **Repeat**, and run every test each time so nothing old breaks.
+Battleship is really just a pile of small rules. A ship can't hang off the board. Two ships can't overlap. If you miss, your turn is over. You don't need a screen to check any of that, you only need to write it down.
 
-Battleship suits this well. "A ship cannot hang off the board" and "a miss ends your turn" are clear rules, and you can check them without opening a browser.
-
-## One rule, from test to game
-
-Start with the rule, written as a test in [`src/game.test.js`](src/game.test.js):
+Take the last one. As a test, it looks like this:
 
 ```js
 it("A miss passes the turn", () => {
@@ -27,7 +20,7 @@ it("A miss passes the turn", () => {
 });
 ```
 
-It fails, because there is no game yet. This is the part of [`src/game.js`](src/game.js) that makes it pass:
+Run it and it fails, because nothing knows about turns yet. That's the point. Now you know exactly what to write next:
 
 ```js
 if (result === "Miss") {
@@ -37,56 +30,41 @@ if (result === "Miss") {
 }
 ```
 
-The screen comes last. It calls `game.attack()` when a player clicks a square and shows the answer.
+It passes, and you move on to the next rule. By the time you get to the screen, the game already works and the screen just has to show it.
 
-## How the project grew
+## What I learned
 
-| Step | Built | Tests |
-| --- | --- | --- |
-| 1 | A ship that can turn, take hits and sink | [`ship.test.js`](src/ship.test.js) |
-| 2 | A board that places ships and receives attacks | [`Gameboard.test.js`](src/Gameboard.test.js) |
-| 3 | A full match: setup, turns, winning and restarting | [`game.test.js`](src/game.test.js) |
-| 4 | The screen you play on | Checked by playing |
+I started with the ship, then the board, both with tests. Then I got to the screen and wrote the turns and the winning straight into it, with no tests.
 
-The ship and board had tests before work on the game screen began. The first version of the match rules was written straight into the screen, without tests. When the project was finished later, the difference was easy to see:
+That's where it went wrong. You could place all your ships and the battle would never start. Nobody's wins got counted. The restart button gave both players the exact same board.
 
-- **The part without tests had the biggest bugs.** After both players placed their ships, the battle never started. Wins were never counted, and restarting gave both players the same fixed layout.
-- **Tests only protect what they describe.** Every board test used a ship of length 5, so nobody noticed that every vertical ship took up 5 squares, even the Destroyer, which should take 2.
-- **Tests help only when you run them.** Two edge-of-the-board tests no longer matched the code and were failing.
+The tested part wasn't perfect either. All my board tests used the Carrier, which is 5 squares long, so I never noticed that every vertical ship came out 5 squares long. Even the Destroyer, which is supposed to be 2. A test only catches what you thought to ask.
 
-The fix was to go back to the idea. Each board bug was written down as a test before it was repaired, and the match rules were moved out of the screen and rebuilt from tests. You can see it in the commit history: commits starting with "Test first" contain failing tests, and the commit after each one makes them pass.
+I finished the game by going back to the original idea: write down each bug as a failing test, then fix it. The turns and winning were pulled out of the screen and redone from tests too. If you look through the commits, the ones that start with "Test first" are full of failing tests, and the next commit makes them pass.
 
-## Play it
+The tests are in [`ship.test.js`](src/ship.test.js), [`Gameboard.test.js`](src/Gameboard.test.js) and [`game.test.js`](src/game.test.js). Read them in that order and you'll see the game get built.
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+## Playing it
+
+You'll need [Node.js](https://nodejs.org) (20 or newer) and someone to play against.
 
 ```bash
 npm install
 npm start
 ```
 
-Two players share one screen. Each places five ships in secret, then they take turns firing. A hit earns another shot and a miss ends the turn. The first to sink the whole enemy fleet wins.
+You share one screen. Hide your ships, pass it over, and take turns shooting. If you hit something you get to go again. Sink all five ships to win.
 
-You can play with a mouse, by touch, or with the keyboard: arrow keys move around the board, Enter picks a square and R rotates a ship.
+R turns a ship while you're placing it, and the arrow keys and Enter work if you don't want to use the mouse.
 
-![Placing ships on the board](docs/setup.jpg)
+![Placing ships](docs/setup.jpg)
 
-## Run the tests
+## Running the tests
 
 ```bash
 npm test
 ```
 
-While you work, `npm run test:watch` runs them again each time you save.
+Or `npm run test:watch` to have them rerun every time you save.
 
-## What is where
-
-| File | Job |
-| --- | --- |
-| `src/ship.js` | One ship and its hits |
-| `src/Gameboard.js` | One player's board |
-| `src/player.js` | A player, their fleet and their wins |
-| `src/game.js` | Turns, winning and restarting |
-| `src/index.js`, `src/dom.js`, `src/styles.css` | The screen |
-
-Built with plain JavaScript, [Jest](https://jestjs.io) and [webpack](https://webpack.js.org). `npm run build` creates a ready-to-host copy in `dist/`.
+The rules are in `src/ship.js`, `src/Gameboard.js`, `src/player.js` and `src/game.js`. Everything you see on screen is in `src/index.js`, `src/dom.js` and `src/styles.css`. It's plain JavaScript with Jest and webpack.

@@ -207,15 +207,15 @@ button.square:focus-visible {
   );
 }
 
-/* A miss is an open ring, a hit is a filled disc with a cross. */
+/* Shots are marked by hand, in pen: a loop for a miss, a cross for a hit.
+   Neighbours lean different ways so they do not look stamped. */
 .square.miss::after,
 .square.hit::after {
   content: "";
   position: absolute;
   z-index: 2;
-  inset: 33%;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
+  inset: 24%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M25 9C15 6 7 13 8 22S19 34 27 30 35 13 22 8' fill='none' stroke='%2317324a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .square.hit {
@@ -223,12 +223,17 @@ button.square:focus-visible {
 }
 
 .square.hit::after {
-  inset: 18%;
-  border: 1.5px solid #fff;
-  background:
-    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
-    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
-    var(--magenta);
+  inset: 14%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate%280 20 20%29' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23fff' stroke-width='9'%3E%3Cpath d='M8 9C15 15 24 25 33 32'/%3E%3Cpath d='M32 7C25 16 16 24 9 34'/%3E%3C/g%3E%3Cg stroke='%23b0146f' stroke-width='5'%3E%3Cpath d='M8 9C15 15 24 25 33 32'/%3E%3Cpath d='M32 7C25 16 16 24 9 34'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.square.hit:nth-child(3n)::after {
+  rotate: 11deg;
+}
+
+.square.hit:nth-child(3n + 1)::after,
+.square.miss:nth-child(2n)::after {
+  rotate: -14deg;
 }
 
 .square.last::after {
